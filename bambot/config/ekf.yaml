@@ -1,0 +1,57 @@
+# Configuration for robot_localization EKF
+# Fuses ONLY laser odometry and IMU data for a wheel-slip-independent estimate.
+
+ekf_filter_node:
+  ros__parameters:
+    # --- GENERAL SETTINGS ---
+    frequency: 50.0
+    sensor_timeout: 0.5
+    two_d_mode: true
+
+    # --- FRAME AND TRANSFORM SETTINGS ---
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+    publish_tf: true
+
+    # --- SENSOR INPUT CONFIGURATION ---
+    # We now have two inputs: laser odometry and IMU.
+    # The unreliable /wheel_odom has been removed.
+
+    # ---- Laser Odometry Input (odom0) ----
+    # This is now our primary source for position and linear velocity information.
+    odom0: /odom_rf2o
+    odom0_config: [
+    #  X,    Y,    Z,
+       true, true, false,
+    #  Roll, Pitch, Yaw,
+       false, false, true,
+    #  VX,   VY,   VZ,
+       false, false, false, # We will not use the raw velocity from the laser odom...
+    #  VRoll,VPitch,VYaw
+       false, false, false]
+    
+    # CRITICAL: By setting this to true, the EKF will calculate velocity by looking
+    # at the change in pose between messages. This is the correct way to use
+    # a low-frequency but accurate odometry source.
+    odom0_differential: true
+    odom0_relative: false
+
+    # ---- IMU Input (imu0) ----
+    # The IMU's primary role is to provide fast and reliable rotational velocity.
+    imu0: /imu_plugin/out
+    imu0_config: [
+    #  X,    Y,    Z,
+       false, false, false,
+    #  Roll, Pitch, Yaw,
+       false, false, true,     # We use the IMU for Yaw orientation
+    #  VRoll,VPitch,VYaw
+       false, false, true]     # CRITICAL: We use the IMU's angular velocity for Yaw velocity
+    imu0_differential: false
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: true
+
+    # --- OUTPUT SETTINGS ---
+    print_diagnostics: true
+

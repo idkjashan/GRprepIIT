@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<robot name="omni_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Robot base -->
+  <link name="base_link">
+    <inertial>
+      <mass value="5.0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.05" ixy="0" ixz="0" iyy="0.05" iyz="0" izz="0.05"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <box size="0.4 0.4 0.1"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.4 0.4 0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Wheel Macro -->
+  <xacro:macro name="omni_wheel" params="name parent xyz rpy">
+    <link name="${name}_link">
+      <visual>
+        <geometry>
+          <cylinder length="0.05" radius="0.05"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <geometry>
+          <cylinder length="0.05" radius="0.05"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="0.2"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+      </inertial>
+    </link>
+
+    <joint name="${name}_joint" type="continuous">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Wheels -->
+  <!-- Right wheel at 30° -->
+  <xacro:omni_wheel name="right_wheel" parent="base_link" xyz="0.28 0 0" rpy="0 0 0"/>
+  <!-- Left wheel at 150° -->
+  <xacro:omni_wheel name="left_wheel" parent="base_link" xyz="-0.28 0 0" rpy="0 0 0"/>
+  <!-- Back wheel at 270° -->
+  <xacro:omni_wheel name="back_wheel" parent="base_link" xyz="0 -0.28 0" rpy="0 0 0"/>
+
+</robot>
