@@ -16,8 +16,8 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='user',
-    maintainer_email='user@todo.todo',
+    maintainer='jashan',
+    maintainer_email='jashanpreetsinghbrar01@gmail.com',
     description='Vision package for detecting colored cubes.',
     license='Apache-2.0',
     tests_require=['pytest'],
@@ -25,6 +25,7 @@ setup(
         'console_scripts': [
             'cube_detector = bambot_cv.cube_detector:main',
             'cameramove = bambot_cv.cameramove:main',
+            'armcontroller = bambot_cv.armcontroller:main',
         ],
     },
 )

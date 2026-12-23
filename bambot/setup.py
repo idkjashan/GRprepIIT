@@ -1,7 +1,6 @@
 from setuptools import find_packages, setup
 import os
 from glob import glob
-from setuptools import setup
 
 package_name = 'bambot'
 
@@ -15,14 +14,15 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', package_name, 'urdf'), glob('urdf/*.urdf')),
-        (os.path.join('share', package_name, 'config'), glob('config/*.yaml'))
+        (os.path.join('share', package_name, 'config'), glob('config/*.yaml')),
+        (os.path.join('share', package_name, 'map'), glob('map/*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='jashan',
-    maintainer_email='jashan@todo.todo', # <-- Change to your email
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    maintainer_email='jashanpreetsinghbrar01@gmail.com',
+    description='Holonomic drive controller, wheel odometry, EKF, and Nav2 config for BAMBot.',
+    license='MIT',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [

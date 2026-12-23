@@ -1,9 +1,5 @@
 from launch import LaunchDescription
 from launch_ros.actions import Node
-from launch import LaunchDescription
-from launch_ros.actions import Node
-from launch.actions import IncludeLaunchDescription
-from launch.launch_description_sources import PythonLaunchDescriptionSource
 from ament_index_python.packages import get_package_share_directory
 import os
 
@@ -13,6 +9,8 @@ def generate_launch_description():
     This launch file allows for easy configuration of the robot's parameters.
     """
     pkg_share = get_package_share_directory('bambot')
+    # Note: config/omni_drive_controller_py_params.yaml is not included in this repo;
+    # supply it or remove the parameters argument before launching.
     params_file = os.path.join(pkg_share, 'config', 'omni_drive_controller_py_params.yaml')
     ekf_params_file = os.path.join(
         pkg_share,
@@ -35,7 +33,7 @@ def generate_launch_description():
         output='screen',
         # Remap the input topic to your Gazebo IMU topic
         remappings=[
-            ('/imu_raw', '/imu_plugin/out') # ⚠️ CHANGE THIS
+            ('/imu_raw', '/imu_plugin/out')
         ],
         parameters=[{'use_sim_time': True}],
     ),
@@ -46,8 +44,6 @@ def generate_launch_description():
         output='screen',
         parameters=[ekf_params_file,
                     {'use_sim_time': True}],
-        # The EKF will publish the fused odometry here
-        remappings=[('odometry/filtered', 'odometry/filtered')]
         ),
     
     ])

@@ -40,10 +40,6 @@ class KiwiWheelOdometryNode(Node):
         self.get_logger().info(f"Using '{self.integration_method}' integration method.")
 
         # --- Kinematics ---
-        c60 = math.cos(math.radians(60))
-        s60 = math.sin(math.radians(60))
-        c300 = math.cos(math.radians(300))
-        s300 = math.sin(math.radians(300))
         ik_matrix = np.array([[0.5773, 0.333, 0.333], [-0.5773, 0.333, 0.333], [0, -0.667, 0.333]])
 
         try:

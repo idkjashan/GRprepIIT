@@ -1,13 +1,3 @@
-# =====================================================================================
-# This is the recommended top-level launch file for running Nav2 on your robot.
-#
-# How to use:
-# 1. Save this file in the `launch/` directory of your 'bambot' package.
-# 2. Make sure you have a `maps` directory with your map file.
-# 3. EDIT the `map_path` default value below to point to your actual map file.
-# 4. Launch with the simple command: `ros2 launch bambot start_nav2.launch.py`
-# =====================================================================================
-
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -29,9 +19,8 @@ def generate_launch_description():
     # use_sim_time: Set to true if you are using a simulation.
     use_sim_time = LaunchConfiguration('use_sim_time', default='true')
 
-    # map: The full path to the map file.
-    # EDIT THIS: Change 'your_map_file.yaml' to the actual name of your map.
-    map_path = LaunchConfiguration('map', default="/home/jashan/ros2_ws/src/bambot/map/my_map_name.yaml")
+    # Default map shipped in bambot/map/
+    map_path = LaunchConfiguration('map', default=os.path.join(pkg_dir, 'map', 'my_map_name.yaml'))
 
     # params_file: The full path to your custom Nav2 parameters file.
     params_file = LaunchConfiguration('params_file', default=os.path.join(pkg_dir, 'config', 'nav2_params.yaml'))

@@ -36,7 +36,7 @@ class KiwiDriveController(Node):
         self.declare_parameter('ki_angular', 0.0)
         self.declare_parameter('kd_angular', 0.0)
 
-        ### NEW ### - PID Gains for Direction of Motion
+        # --- PID Gains for Direction of Motion ---
         self.declare_parameter('kp_linear', 0.0)
         self.declare_parameter('ki_linear', 0.0)
         self.declare_parameter('kd_linear', 0.0)
@@ -57,7 +57,6 @@ class KiwiDriveController(Node):
         self.ki_angular = self.get_parameter('ki_angular').get_parameter_value().double_value
         self.kd_angular = self.get_parameter('kd_angular').get_parameter_value().double_value
 
-        ### NEW ###
         self.kp_linear = self.get_parameter('kp_linear').get_parameter_value().double_value
         self.ki_linear = self.get_parameter('ki_linear').get_parameter_value().double_value
         self.kd_linear = self.get_parameter('kd_linear').get_parameter_value().double_value
@@ -83,7 +82,7 @@ class KiwiDriveController(Node):
         self.last_yaw_error = 0.0
         self.integral_yaw_error = 0.0
 
-        ### NEW ### - Direction of Motion Control State
+        # --- Direction of Motion Control State ---
         self.motion_direction_initialized = False
         self.current_motion_angle = 0.0
         self.last_direction_error = 0.0
@@ -105,25 +104,25 @@ class KiwiDriveController(Node):
         for param in params:
             if param.name == 'kp_angular':
                 self.kp_angular = param.value
-                self.get_logger().info(f"✅ Updated kp_angular to: {self.kp_angular}")
+                self.get_logger().info(f"Updated kp_angular to: {self.kp_angular}")
             elif param.name == 'ki_angular':
                 self.integral_yaw_error = 0.0
                 self.ki_angular = param.value
-                self.get_logger().info(f"✅ Updated ki_angular to: {self.ki_angular} (Integral error reset)")
+                self.get_logger().info(f"Updated ki_angular to: {self.ki_angular} (Integral error reset)")
             elif param.name == 'kd_angular':
                 self.kd_angular = param.value
-                self.get_logger().info(f"✅ Updated kd_angular to: {self.kd_angular}")
-            ### NEW ### - Handle linear PID gain updates
+                self.get_logger().info(f"Updated kd_angular to: {self.kd_angular}")
+            # Linear PID gain updates
             elif param.name == 'kp_linear':
                 self.kp_linear = param.value
-                self.get_logger().info(f"✅ Updated kp_linear to: {self.kp_linear}")
+                self.get_logger().info(f"Updated kp_linear to: {self.kp_linear}")
             elif param.name == 'ki_linear':
                 self.integral_direction_error = 0.0
                 self.ki_linear = param.value
-                self.get_logger().info(f"✅ Updated ki_linear to: {self.ki_linear} (Integral error reset)")
+                self.get_logger().info(f"Updated ki_linear to: {self.ki_linear} (Integral error reset)")
             elif param.name == 'kd_linear':
                 self.kd_linear = param.value
-                self.get_logger().info(f"✅ Updated kd_linear to: {self.kd_linear}")
+                self.get_logger().info(f"Updated kd_linear to: {self.kd_linear}")
         return SetParametersResult(successful=True)
 
     def cmd_vel_callback(self, msg):
@@ -134,17 +133,17 @@ class KiwiDriveController(Node):
         # --- Process Orientation (Yaw) ---
         orientation_q = msg.orientation
         rot = Rotation.from_quat([orientation_q.x, orientation_q.y, orientation_q.z, orientation_q.w])
-        roll, _, _ = rot.as_euler('zyx') # Using roll as yaw per original code's logic
+        yaw, _, _ = rot.as_euler('zyx')
 
         if not self.orientation_initialized:
-            self.current_yaw = roll
-            self.desired_yaw = roll
+            self.current_yaw = yaw
+            self.desired_yaw = yaw
             self.orientation_initialized = True
             self.get_logger().info(f"Initial orientation captured. Yaw: {math.degrees(self.desired_yaw):.2f} degrees")
         else:
-            self.current_yaw = roll
+            self.current_yaw = yaw
 
-        ### NEW ### - Process Linear Acceleration for Motion Direction
+        # --- Process Linear Acceleration for Motion Direction ---
         accel_x = msg.linear_acceleration.x
         accel_y = msg.linear_acceleration.y
 
@@ -238,7 +237,6 @@ class KiwiDriveController(Node):
         derivative_error_angular = (yaw_error - self.last_yaw_error) / dt
         d_term_angular = self.kd_angular * derivative_error_angular
         
-        ### BUG FIX ###: Ensure the angular controller updates its OWN last_error state.
         self.last_yaw_error = yaw_error
         
         correction_wz = p_term_angular + i_term_angular + d_term_angular
